@@ -2,7 +2,7 @@ plugins {
     java
     signing
     distribution
-    maven
+    `maven-publish`
     id("com.diffplug.spotless") version "6.12.0"
     id("org.omegat.gradle") version "1.5.11"
 }
