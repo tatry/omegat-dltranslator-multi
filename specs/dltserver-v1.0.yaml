@@ -1,0 +1,210 @@
+openapi: 3.1.0
+info:
+  title: DLTServer
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /v1/models:
+    get:
+      operationId: models_v1_models_get
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {}
+          description: Successful Response
+      summary: Models
+      x-accepts:
+      - application/json
+  /v1/m2m100/model:
+    get:
+      operationId: get_m2m100_model_v1_m2m100_model_get
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {}
+          description: Successful Response
+      summary: Get M2M100 Model
+      x-accepts:
+      - application/json
+  /v1/m2m100/languages:
+    get:
+      operationId: m2m100_languages_v1_m2m100_languages_get
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {}
+          description: Successful Response
+      summary: M2M100 Languages
+      x-accepts:
+      - application/json
+  /v1/m2m100/codes:
+    get:
+      operationId: m2m100_codes_v1_m2m100_codes_get
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {}
+          description: Successful Response
+      summary: M2M100 Codes
+      x-accepts:
+      - application/json
+  /v1/m2m100/translate:
+    post:
+      operationId: m2m100_translate_v1_m2m100_translate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {}
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      summary: M2M100 Translate
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /v1/mbart50/model:
+    get:
+      operationId: get_mbart50_model_v1_mbart50_model_get
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {}
+          description: Successful Response
+      summary: Get Mbart50 Model
+      x-accepts:
+      - application/json
+  /v1/mbart50/languages:
+    get:
+      operationId: mbart50_languages_v1_mbart50_languages_get
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {}
+          description: Successful Response
+      summary: Mbart50 Languages
+      x-accepts:
+      - application/json
+  /v1/mbart50/codes:
+    get:
+      operationId: mbart50_codes_v1_mbart50_codes_get
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {}
+          description: Successful Response
+      summary: Mbart50 Codes
+      x-accepts:
+      - application/json
+  /v1/mbart50/translate:
+    post:
+      operationId: mbart50_translate_v1_mbart50_translate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {}
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      summary: Mbart50 Translate
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+components:
+  schemas:
+    HTTPValidationError:
+      example:
+        detail:
+        - msg: msg
+          loc:
+          - ValidationError_loc_inner
+          - ValidationError_loc_inner
+          type: type
+        - msg: msg
+          loc:
+          - ValidationError_loc_inner
+          - ValidationError_loc_inner
+          type: type
+      properties:
+        detail:
+          items:
+            $ref: "#/components/schemas/ValidationError"
+          type: array
+      title: HTTPValidationError
+    Request:
+      example:
+        text: text
+        source: source
+        target: target
+      properties:
+        text:
+          title: Text
+          type: string
+        source:
+          title: Source
+          type: string
+        target:
+          title: Target
+          type: string
+      required:
+      - source
+      - target
+      - text
+      title: Request
+    ValidationError:
+      example:
+        msg: msg
+        loc:
+        - ValidationError_loc_inner
+        - ValidationError_loc_inner
+        type: type
+      properties:
+        loc:
+          items:
+            $ref: "#/components/schemas/ValidationError_loc_inner"
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    ValidationError_loc_inner:
+      anyOf:
+      - type: string
+      - type: integer
+
