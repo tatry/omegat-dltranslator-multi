@@ -10,7 +10,7 @@ version = "0.0.1"
 
 omegat {
     version = "6.0.0"
-    pluginClass = "tokyo.northside.omegat.dlt.DLTClient"
+    pluginClass = "tokyo.northside.omegat.dlt.DLTranslator"
     packIntoJarFileFilter = {it.exclude("META-INF/**/*", "module-info.class", "kotlin/**/*")}
 }
 
