@@ -99,8 +99,8 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
     }
 
     protected synchronized String translate(Language sLang, Language tLang, String text) throws Exception {
-        String source = sLang.getLanguageCode();
-        String target = tLang.getLanguageCode();
+        String source = getLanguageCode(sLang);
+        String target = getLanguageCode(tLang);
         String json = createJsonRequest(text, source, target);
         String res = HttpConnectionUtils.postJSON(option.getUrl(), json, Collections.emptyMap());
         JsonNode root = mapper.readTree(res);
@@ -113,6 +113,13 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
             return null;
         }
         return translation.asText();
+    }
+
+    private String getLanguageCode(Language lang) {
+        // TODO: Select language String that the model supported and which is
+        //  vary on models. There is an API which returns supported languages
+        //  https://localhost:8000/v1/<model>/langauges
+        return lang.getLanguageCode();
     }
 
     protected String createJsonRequest(String trText, String sLang, String tLang) throws JsonProcessingException {
