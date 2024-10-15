@@ -1,8 +1,5 @@
 package tokyo.northside.omegat.dlt;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.omegat.core.Core;
 import org.omegat.core.machinetranslators.BaseCachedTranslate;
 import org.omegat.gui.exttrans.IMachineTranslation;
@@ -12,8 +9,6 @@ import org.omegat.util.Language;
 import org.omegat.util.OStrings;
 import org.omegat.util.Preferences;
 
-import javax.swing.ButtonGroup;
-import javax.swing.JRadioButton;
 import java.awt.Window;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
@@ -23,6 +18,13 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.TreeMap;
+
+import javax.swing.ButtonGroup;
+import javax.swing.JRadioButton;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class DLTranslator extends BaseCachedTranslate implements IMachineTranslation {
 
@@ -36,8 +38,8 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
     private static final String API_VERSION = "/v1/";
     private static final String TRANSLATE_METHOD = "/translate";
     private static final String LANGUAGECODE_METHOD = "/codes";
-    public static final ResourceBundle BUNDLE = ResourceBundle.getBundle(
-            "tokyo/northside/omegat/dlt/DLTranslatorBundle");
+    public static final ResourceBundle BUNDLE =
+            ResourceBundle.getBundle("tokyo/northside/omegat/dlt/DLTranslatorBundle");
 
     private final ObjectMapper mapper;
 
@@ -54,14 +56,14 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
                     clazz.getMethod("compareVersions", String.class, String.class, String.class, String.class);
             if ((int) compareVersions.invoke(clazz, OStrings.VERSION, OStrings.UPDATE, requiredVersion, requiredUpdate)
                     < 0) {
-                Core.pluginLoadingError(MessageFormat.format(BUNDLE.getString("LOWER_OMEGAT_VERSION"),
-                        OStrings.VERSION, requiredVersion));
+                Core.pluginLoadingError(MessageFormat.format(
+                        BUNDLE.getString("LOWER_OMEGAT_VERSION"), OStrings.VERSION, requiredVersion));
                 return;
             }
         } catch (ClassNotFoundException
-                 | NoSuchMethodException
-                 | IllegalAccessException
-                 | InvocationTargetException e) {
+                | NoSuchMethodException
+                | IllegalAccessException
+                | InvocationTargetException e) {
             Core.pluginLoadingError(BUNDLE.getString("UNSUPPORTED_OMEGAT_VERSION"));
             return;
         }
@@ -130,7 +132,6 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
         dialog.panel.itemsPanel.add(button2);
         dialog.panel.temporaryCheckBox.setVisible(false);
         dialog.show();
-
     }
 
     protected synchronized String translate(Language sLang, Language tLang, String text) throws Exception {
@@ -166,7 +167,7 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
             for (int i = 0; i < last; i++) {
                 String candidate = list.get(i).asText();
                 if (candidate.contains(code)) {
-                   return candidate;
+                    return candidate;
                 }
             }
         }
