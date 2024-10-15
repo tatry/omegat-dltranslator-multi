@@ -77,7 +77,6 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
 
     public DLTranslator() {
         super();
-        enabled = Preferences.isPreferenceDefault(ALLOW_DL_TRANSLATOR, false);
         mapper = new ObjectMapper();
     }
 
@@ -142,8 +141,12 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
         }
         String json = createJsonRequest(text, source, target);
         String res = HttpConnectionUtils.postJSON(getUrl(TRANSLATE_METHOD), json, Collections.emptyMap());
-        JsonNode root = mapper.readTree(res);
-        JsonNode translations = root.get(0).get("translations");
+        return parseTranslation(res);
+    }
+
+    protected String parseTranslation(String response) throws JsonProcessingException {
+        JsonNode root = mapper.readTree(response);
+        JsonNode translations = root.get("translations");
         if (translations == null) {
             return null;
         }

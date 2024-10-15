@@ -29,6 +29,9 @@ dependencies {
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.3")
 }
 
+tasks.test {
+    useJUnitPlatform()
+}
 
 distributions {
     main {
