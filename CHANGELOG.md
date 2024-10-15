@@ -3,12 +3,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### Add
-- foo
-- boo
+## v0.1.0
+* First release
 
-### Changed
-
-### Fixed
-
-[Unreleased]: https://github.com/miurahr/omegat-plugin-skelton/compare/v0.1...HEAD
+[Unreleased]: https://codeberg.org/miurahr/omegagt-dltranslator/compare/v0.1.0...HEAD
