@@ -9,7 +9,7 @@ import org.omegat.util.Language;
 import org.omegat.util.OStrings;
 import org.omegat.util.Preferences;
 
-import java.awt.Window;
+import java.awt.*;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -19,8 +19,7 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.TreeMap;
 
-import javax.swing.ButtonGroup;
-import javax.swing.JRadioButton;
+import javax.swing.*;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -35,6 +34,7 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
     private static final String M2M100 = "m2m100";
 
     private static final String BASE_URL = "http://localhost:";
+    private static final String DEFAULT_PORT = "8000";
     private static final String API_VERSION = "/v1/";
     private static final String TRANSLATE_METHOD = "/translate";
     private static final String LANGUAGECODE_METHOD = "/codes";
@@ -108,7 +108,12 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
         } else {
             button2.setSelected(true);
         }
-
+        JPanel portPanel = new JPanel(new FlowLayout());
+        portPanel.add(new JLabel(BUNDLE.getString("MT_ENGINE_DLTRANSLATOR_PORT")));
+        JSpinner spinner = new JSpinner();
+        int currentPort = Integer.parseInt(Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_PORT, DEFAULT_PORT));
+        spinner.setModel(new SpinnerNumberModel(currentPort, 1024, 65533, 1));
+        portPanel.add(spinner);
         MTConfigDialog dialog = new MTConfigDialog(parent, getName()) {
             @Override
             protected void onConfirm() {
@@ -120,14 +125,15 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
                     // default
                     Preferences.setPreference(OPTION_DLTRANSLATOR_MODEL, MBART50);
                 }
-                String port = "8000";
-                Preferences.setPreference(OPTION_DLTRANSLATOR_PORT, port);
+                int portNumber = (int) spinner.getModel().getValue();
+                Preferences.setPreference(OPTION_DLTRANSLATOR_PORT, Integer.toString(portNumber));
                 Preferences.save();
             }
         };
         dialog.panel.valueField1.setVisible(false);
         dialog.panel.valueField2.setVisible(false);
         dialog.panel.descriptionTextArea.setVisible(false);
+        dialog.panel.itemsPanel.add(portPanel);
         dialog.panel.itemsPanel.add(button1);
         dialog.panel.itemsPanel.add(button2);
         dialog.panel.temporaryCheckBox.setVisible(false);
@@ -185,7 +191,7 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
 
     public String getUrl(String method) {
         String modelName = Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_MODEL, M2M100);
-        String port = Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_PORT, "8000");
+        String port = Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_PORT, DEFAULT_PORT);
         return BASE_URL + port + API_VERSION + modelName + method;
     }
 }
