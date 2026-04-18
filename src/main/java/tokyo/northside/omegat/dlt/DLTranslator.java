@@ -9,17 +9,25 @@ import org.omegat.util.Language;
 import org.omegat.util.OStrings;
 import org.omegat.util.Preferences;
 
-import java.awt.*;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Window;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.text.MessageFormat;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.TreeMap;
 
-import javax.swing.*;
+import javax.swing.ButtonGroup;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JTextField;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -28,13 +36,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class DLTranslator extends BaseCachedTranslate implements IMachineTranslation {
 
     private static final String OPTION_DLTRANSLATOR_MODEL = "dltranslator_model";
-    private static final String OPTION_DLTRANSLATOR_PORT = "dltranslator_port";
+    private static final String OPTION_DLTRANSLATOR_SERVER_URL = "dltranslator_server_url";
     protected static final String ALLOW_DL_TRANSLATOR = "allow_dltranslator";
     private static final String MBART50 = "mbart50";
     private static final String M2M100 = "m2m100";
+    private static final String NLLB200 = "nllb200";
 
-    private static final String BASE_URL = "http://localhost:";
-    private static final String DEFAULT_PORT = "8000";
+    private static final String DEFAULT_SERVER_URL = "http://localhost:8000";
     private static final String API_VERSION = "/v1/";
     private static final String TRANSLATE_METHOD = "/translate";
     private static final String LANGUAGECODE_METHOD = "/codes";
@@ -42,6 +50,7 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
             ResourceBundle.getBundle("tokyo/northside/omegat/dlt/DLTranslatorBundle");
 
     private final ObjectMapper mapper;
+    private HashMap<String, JsonNode> chached_lang_codes = new HashMap<String, JsonNode>();
 
     /**
      * Register plugin into OmegaT.
@@ -101,19 +110,44 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
         ButtonGroup group = new ButtonGroup();
         JRadioButton button1 = new JRadioButton(BUNDLE.getString("MT_ENGINE_DLTRANSLATOR_MBART50"));
         JRadioButton button2 = new JRadioButton(BUNDLE.getString("MT_ENGINE_DLTRANSLATOR_M2M100"));
+        JRadioButton button3 = new JRadioButton(BUNDLE.getString("MT_ENGINE_DLTRANSLATOR_NLLB200"));
         group.add(button1);
         group.add(button2);
-        if (Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_MODEL, M2M100).equals(MBART50)) {
+        group.add(button3);
+        String model_name = Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_MODEL, M2M100);
+        if (model_name.equals(MBART50)) {
             button1.setSelected(true);
-        } else {
+        } else if (model_name.equals(M2M100)) {
             button2.setSelected(true);
+        } else {
+            button3.setSelected(true);
         }
-        JPanel portPanel = new JPanel(new FlowLayout());
-        portPanel.add(new JLabel(BUNDLE.getString("MT_ENGINE_DLTRANSLATOR_PORT")));
-        JSpinner spinner = new JSpinner();
-        int currentPort = Integer.parseInt(Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_PORT, DEFAULT_PORT));
-        spinner.setModel(new SpinnerNumberModel(currentPort, 1024, 65533, 1));
-        portPanel.add(spinner);
+
+        JPanel server_url_panel = new JPanel(new GridBagLayout());
+        server_url_panel.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 15, 0));
+        server_url_panel.setAlignmentX(0.0F);
+        JLabel url_Label = new JLabel(BUNDLE.getString("MT_ENGINE_DLTRANSLATOR_SERVER_URL"));
+        GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 10, 5);
+        server_url_panel.add(url_Label, gridBagConstraints);
+
+        JTextField server_url_edit = new JTextField();
+        server_url_edit.setText(Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_SERVER_URL, DEFAULT_SERVER_URL));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = java.awt.GridBagConstraints.REMAINDER;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.ipadx = 50;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 10, 0);
+        url_Label.setLabelFor(server_url_edit);
+        server_url_panel.add(server_url_edit, gridBagConstraints);
+
         MTConfigDialog dialog = new MTConfigDialog(parent, getName()) {
             @Override
             protected void onConfirm() {
@@ -121,21 +155,24 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
                     Preferences.setPreference(OPTION_DLTRANSLATOR_MODEL, MBART50);
                 } else if (button2.isSelected()) {
                     Preferences.setPreference(OPTION_DLTRANSLATOR_MODEL, M2M100);
+                } else if (button3.isSelected()) {
+                    Preferences.setPreference(OPTION_DLTRANSLATOR_MODEL, NLLB200);
                 } else {
                     // default
                     Preferences.setPreference(OPTION_DLTRANSLATOR_MODEL, MBART50);
                 }
-                int portNumber = (int) spinner.getModel().getValue();
-                Preferences.setPreference(OPTION_DLTRANSLATOR_PORT, Integer.toString(portNumber));
+                Preferences.setPreference(OPTION_DLTRANSLATOR_SERVER_URL, server_url_edit.getText());
+                chached_lang_codes.clear(); // remove cached codes due to probably changed server
                 Preferences.save();
             }
         };
         dialog.panel.valueField1.setVisible(false);
         dialog.panel.valueField2.setVisible(false);
         dialog.panel.descriptionTextArea.setVisible(false);
-        dialog.panel.itemsPanel.add(portPanel);
+        dialog.panel.itemsPanel.add(server_url_panel);
         dialog.panel.itemsPanel.add(button1);
         dialog.panel.itemsPanel.add(button2);
+        dialog.panel.itemsPanel.add(button3);
         dialog.panel.temporaryCheckBox.setVisible(false);
         dialog.show();
     }
@@ -166,14 +203,34 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
 
     private String getLanguageCode(Language lang) throws IOException {
         String code = lang.getLanguageCode();
-        byte[] res = HttpConnectionUtils.getURLasByteArray(getUrl(LANGUAGECODE_METHOD));
-        JsonNode list = mapper.readTree(res);
+        String modelName = Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_MODEL, M2M100);
+
+        if (!chached_lang_codes.containsKey(modelName)) {
+            byte[] res = HttpConnectionUtils.getURLasByteArray(getUrl(LANGUAGECODE_METHOD));
+            chached_lang_codes.put(modelName, mapper.readTree(res));
+        }
+
+        JsonNode list = chached_lang_codes.get(modelName);
         if (list.isArray()) {
             int last = list.size();
-            for (int i = 0; i < last; i++) {
-                String candidate = list.get(i).asText();
-                if (candidate.contains(code)) {
-                    return candidate;
+
+            if (modelName.equals(NLLB200)) {
+                // 3 letter lang code
+                Locale loc = new Locale(code);
+                String code3letter = loc.getISO3Language();
+                for (int i = 0; i < last; i++) {
+                    String candidate = list.get(i).asText();
+                    if (candidate.startsWith(code3letter)) {
+                        return candidate;
+                    }
+                }
+            } else {
+                // 2 letter lang code
+                for (int i = 0; i < last; i++) {
+                    String candidate = list.get(i).asText();
+                    if (candidate.contains(code)) {
+                        return candidate;
+                    }
                 }
             }
         }
@@ -191,7 +248,7 @@ public class DLTranslator extends BaseCachedTranslate implements IMachineTransla
 
     public String getUrl(String method) {
         String modelName = Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_MODEL, M2M100);
-        String port = Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_PORT, DEFAULT_PORT);
-        return BASE_URL + port + API_VERSION + modelName + method;
+        String server_url = Preferences.getPreferenceDefault(OPTION_DLTRANSLATOR_SERVER_URL, DEFAULT_SERVER_URL);
+        return server_url + API_VERSION + modelName + method;
     }
 }
