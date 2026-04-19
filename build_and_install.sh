@@ -12,5 +12,5 @@ if [ "$EXIT_STATUS" -ne "0" ]; then
 fi
 
 echo "-------- Installing plugin --------"
-sudo cp build/libs/omegat-dltranslator-0.0.1.jar /opt/omegat/plugins/
+sudo cp build/libs/omegat-dltranslator-multi-0.0.1.jar /opt/omegat/plugins/
 

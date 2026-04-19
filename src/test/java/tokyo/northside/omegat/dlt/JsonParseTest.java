@@ -25,7 +25,7 @@ public class JsonParseTest {
     @Test
     public void testParseResult() throws JsonProcessingException {
         String result = "{\"translations\":[{\"to\":\"fr\",\"text\":\"Tous les paramètres.\"}]}";
-        DLTranslator translator = new DLTranslator();
+        AbstractDLTranslator translator = new DLTranslator_m2m100();
         String text = translator.parseTranslation(result);
         assertEquals("Tous les paramètres.", text);
     }

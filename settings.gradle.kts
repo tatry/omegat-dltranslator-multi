@@ -1,1 +1,1 @@
-rootProject.name = "omegat-dltranslator"
+rootProject.name = "omegat-dltranslator-multi"
